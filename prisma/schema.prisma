@@ -1,0 +1,171 @@
+// ChamatkarApp — Prisma Schema
+// Database: SQLite (can migrate to PostgreSQL later)
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// ─────────────────────────────────────────────
+// Identity & Auth
+// ─────────────────────────────────────────────
+
+model User {
+  id              String    @id @default(cuid())
+  phone           String    @unique
+  name            String?
+  email           String?
+  avatarUrl       String?
+  role            String    @default("user")
+  aadhaarVerified Boolean   @default(false)
+  elderlyMode     Boolean   @default(false)
+  language        String    @default("en")
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  addresses       Address[]
+  bookings        Booking[]
+  wallet          Wallet?
+  reviews         Review[]
+  provider        Provider?
+}
+
+model Address {
+  id        String   @id @default(cuid())
+  label     String
+  line1     String
+  line2     String?
+  city      String
+  state     String
+  pincode   String
+  lat       Float?
+  lng       Float?
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+  userId    String
+  bookings  Booking[]
+}
+
+model Provider {
+  id            String   @id @default(cuid())
+  category      String
+  subcategory   String?
+  businessName  String?
+  description   String?
+  avatarUrl     String?
+  rating        Float    @default(0)
+  totalReviews  Int      @default(0)
+  trustScore    Float    @default(0)
+  verified      Boolean  @default(false)
+  available     Boolean  @default(true)
+  lat           Float?
+  lng           Float?
+  serviceRadius Float?   @default(10)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  user          User     @relation(fields: [userId], references: [id])
+  userId        String   @unique
+  services      Service[]
+  bookings      Booking[]
+  reviews       Review[]
+}
+
+model Service {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  category    String
+  subcategory String?
+  basePrice   Int
+  duration    Int?
+  iconName    String?
+  imageUrl    String?
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  provider    Provider? @relation(fields: [providerId], references: [id])
+  providerId  String?
+  bookings    Booking[]
+}
+
+model Booking {
+  id            String    @id @default(cuid())
+  status        String    @default("pending")
+  category      String
+  scheduledAt   DateTime?
+  completedAt   DateTime?
+  cancelledAt   DateTime?
+  cancelReason  String?
+  notes         String?
+  pickupLat     Float?
+  pickupLng     Float?
+  pickupAddress String?
+  dropLat       Float?
+  dropLng       Float?
+  dropAddress   String?
+  estimatedPrice Int?
+  finalPrice     Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  user          User     @relation(fields: [userId], references: [id])
+  userId        String
+  service       Service  @relation(fields: [serviceId], references: [id])
+  serviceId     String
+  provider      Provider? @relation(fields: [providerId], references: [id])
+  providerId    String?
+  address       Address? @relation(fields: [addressId], references: [id])
+  addressId     String?
+  payment       Payment?
+  review        Review?
+}
+
+model Payment {
+  id            String   @id @default(cuid())
+  amount        Int
+  method        String   @default("upi")
+  status        String   @default("pending")
+  escrowStatus  String?
+  razorpayId    String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  booking       Booking  @relation(fields: [bookingId], references: [id])
+  bookingId     String   @unique
+}
+
+model Wallet {
+  id           String              @id @default(cuid())
+  balance      Int                 @default(0)
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+  user         User                @relation(fields: [userId], references: [id])
+  userId       String              @unique
+  transactions WalletTransaction[]
+}
+
+model WalletTransaction {
+  id          String   @id @default(cuid())
+  type        String
+  amount      Int
+  description String
+  balanceAfter Int
+  createdAt   DateTime @default(now())
+  wallet      Wallet   @relation(fields: [walletId], references: [id])
+  walletId    String
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  rating    Int
+  comment   String?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+  userId    String
+  provider  Provider @relation(fields: [providerId], references: [id])
+  providerId String
+  booking   Booking  @relation(fields: [bookingId], references: [id])
+  bookingId String   @unique
+}
