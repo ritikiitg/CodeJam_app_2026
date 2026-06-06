@@ -155,7 +155,7 @@ MIT — Use freely for learning & building
 <div align="center">
 
 **Made with ❤️ in India for India**  
-[Visit Live App](https://chamatkar.vercel.app/) • [Report Issue](https://github.com/yourusername/chamatkar-app/issues) • Bangalore, India
+[Visit Live App](https://chamatkar.vercel.app/) • [Report Issue](https://github.com/ritikiitg/chamatkar-app/issues) • Bangalore, India
 
 *15K+ bookings. 4.8★ rating. Growing daily.* ⚡
 
